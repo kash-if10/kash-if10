@@ -295,7 +295,7 @@ def stats(data: dict) -> str:
     b.append(f'<rect x="{rx}" y="8" width="{rw}" height="{H - 24}" rx="4" fill="url(#dots-red)"/>')
     b.append(f'<rect x="{rx}" y="8" width="{rw}" height="{H - 24}" rx="4" fill="none" stroke="{INK}" stroke-width="4"/>')
     b.append(text("STATS!", rx + 22, 52, 32, fill="#fff", stroke=INK, sw=6, spacing=1))
-    cells = [("REPOS", data["repos"], CYAN), ("COMMITS / YEAR", data["commits"], GREEN),
+    cells = [("REPOS", data["repos"], CYAN), ("COMMITS", data["commits"], GREEN),
              ("STARS", data["stars"], ORANGE), ("PULL REQUESTS", data["prs"], PURPLE)]
     cw, ch = (rw - 22 * 3) / 2, 82
     for i, (label, n, color) in enumerate(cells):
@@ -306,7 +306,7 @@ def stats(data: dict) -> str:
         b.append(text(label, cx + cw / 2, cy + 74, 15, anchor="middle"))
     b.append(text(f"UPDATED {data['updated']}", rx + rw - 16, H - 28, 14, fill=INK, anchor="end"))
     return svg(W, H, "".join(b),
-               f"GitHub stats: {data['repos']} public repos, {data['commits']} commits in the last year, "
+               f"GitHub stats: {data['repos']} public repos, {data['commits']} commits, "
                f"{data['stars']} stars, {data['prs']} pull requests. Languages: "
                + ", ".join(f"{n} {s * 100:.0f}%" for n, s in data["languages"][:5]))
 
@@ -330,21 +330,29 @@ def footer() -> str:
 
 # --- GitHub data ------------------------------------------------------------------------------
 
-QUERY = """query($login: String!) { user(login: $login) {
+ID_QUERY = """query($login: String!) { user(login: $login) { id } }"""
+
+QUERY = """query($login: String!, $id: ID!) { user(login: $login) {
   repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, first: 100) {
-    totalCount nodes { stargazerCount languages(first: 10) { edges { size node { name } } } } }
+    totalCount nodes { stargazerCount languages(first: 10) { edges { size node { name } } }
+      defaultBranchRef { target { ... on Commit { history(author: {id: $id}) { totalCount } } } } } }
   contributionsCollection { totalCommitContributions }
   pullRequests { totalCount } } }"""
 
 
-def github_data() -> dict:
+def _graphql(query: str, variables: dict) -> dict:
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         raise SystemExit("Set GITHUB_TOKEN to read the stats")
     req = urllib.request.Request("https://api.github.com/graphql",
-                                 data=json.dumps({"query": QUERY, "variables": {"login": USER}}).encode(),
+                                 data=json.dumps({"query": query, "variables": variables}).encode(),
                                  headers={"Authorization": f"bearer {token}", "User-Agent": "comic-profile"})
-    u = json.load(urllib.request.urlopen(req))["data"]["user"]
+    return json.load(urllib.request.urlopen(req))["data"]["user"]
+
+
+def github_data() -> dict:
+    uid = _graphql(ID_QUERY, {"login": USER})["id"]
+    u = _graphql(QUERY, {"login": USER, "id": uid})
     sizes: dict[str, int] = {}
     for repo in u["repositories"]["nodes"]:
         for e in repo["languages"]["edges"]:
@@ -353,7 +361,10 @@ def github_data() -> dict:
     langs = sorted(((n, s / total) for n, s in sizes.items()), key=lambda t: -t[1])
     return {"repos": u["repositories"]["totalCount"],
             "stars": sum(r["stargazerCount"] for r in u["repositories"]["nodes"]),
-            "commits": u["contributionsCollection"]["totalCommitContributions"],
+            # Commits authored on the default branches of public repos: unlike the contribution
+            # calendar, this is visible to the workflow's own token.
+            "commits": sum(((r.get("defaultBranchRef") or {}).get("target") or {}).get("history", {}).get("totalCount", 0)
+                           for r in u["repositories"]["nodes"]),
             "prs": u["pullRequests"]["totalCount"],
             "languages": langs, "updated": date.today().isoformat()}
 
