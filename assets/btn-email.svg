@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="118" height="44" viewBox="0 0 118 44" role="img" aria-label="EMAIL"><title>EMAIL</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="44" viewBox="0 0 105 44" role="img" aria-label="EMAIL"><title>EMAIL</title><defs>
   <filter id="bloom" x="-20%" y="-40%" width="140%" height="180%">
     <feGaussianBlur stdDeviation="2.2" result="b1"/><feGaussianBlur stdDeviation="7" result="b2"/>
     <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="halo" x="-10%" y="-40%" width="120%" height="180%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/>
-    <feFlood flood-color="#2F6BFF" flood-opacity=".85"/><feComposite in2="b" operator="in" result="g"/>
+    <feFlood flood-color="#2DD4BF" flood-opacity=".45"/><feComposite in2="b" operator="in" result="g"/>
     <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
   <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
     <rect width="4" height="1.4" fill="#000" opacity=".35"/></pattern>
   
-</defs><rect width="118" height="44" rx="22" fill="#2F6BFF"/><rect x="1" y="1" width="116" height="42" rx="21" fill="none" stroke="#C4DCFF" stroke-opacity=".6"/><rect x="16" y="15" width="20" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><polyline points="16,16 26,23 36,16" fill="none" stroke="#fff" stroke-width="2"/><path d="M55.1 21.7V23.5H48.1V21.7ZM49.8 22.6 49.1 26.7 48.1 25.5H55.6V27.5H46.6L47.4 22.6L46.6 17.8H55.5V19.8H48.1L49.1 18.6ZM72.6 17.8V27.5H70.3V18.6L70.9 18.7L66.9 27.5H64.4L60.4 18.7L61 18.6V27.5H58.7V17.8H62.5L66.2 26.3H65.2L68.9 17.8ZM77.8 25.5V23.6H84.5V25.5ZM82.8 17.8 87.3 27.5H84.7L80.9 18.8H81.6L77.8 27.5H75.1L79.6 17.8ZM89.8 17.8H92.3V27.5H89.8ZM98.1 17.8V26.4L97 25.3H104.3V27.5H95.7V17.8Z" fill="#fff"/></svg>
+</defs><rect width="105" height="44" rx="6" fill="#0F8B80"/><rect x="1" y="1" width="103" height="42" rx="5" fill="none" stroke="#2DD4BF" stroke-opacity=".6"/><rect x="16" y="15" width="20" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><polyline points="16,16 26,23 36,16" fill="none" stroke="#fff" stroke-width="2"/><path d="M47 27.5V18H52.9V19.7H49V21.8H52.4V23.5H49V25.8H52.9V27.5ZM55.8 27.5V18H58L58.9 21Q59.1 21.5 59.1 21.8Q59.2 22.2 59.2 22.3Q59.2 22.2 59.3 21.8Q59.4 21.5 59.5 21L60.4 18H62.6V27.5H60.8V24.9Q60.8 24.2 60.8 23.4Q60.8 22.6 60.9 21.8Q60.9 21.1 61 20.4Q61.1 19.7 61.1 19.2L60 23.5H58.4L57.2 19.2Q57.3 19.7 57.4 20.3Q57.4 21 57.5 21.8Q57.5 22.5 57.6 23.4Q57.6 24.2 57.6 24.9V27.5ZM64.9 27.5 67.3 18H69.7L72.1 27.5H70.1L69.6 25.4H67.4L66.9 27.5ZM67.7 23.8H69.3L68.8 21.5Q68.7 21 68.6 20.5Q68.6 20 68.5 19.8Q68.4 20 68.4 20.5Q68.3 21 68.2 21.5ZM74.9 27.5V25.8H76.8V19.7H74.9V18H80.7V19.7H78.8V25.8H80.7V27.5ZM84.4 27.5V18H86.4V25.7H90.2V27.5Z" fill="#fff"/></svg>

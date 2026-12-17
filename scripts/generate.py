@@ -1,21 +1,20 @@
-"""Draw the images of the profile README (assets/*.svg): electric-blue "signal" art on pure black.
+"""Draw the card panels of the profile README (assets/*.svg): black cards, light outlines, teal accent.
 
-Glowing wave fields of scan lines, like a hologram or a depth scan. All lettering is converted to
-vector paths (Unbounded and JetBrains Mono, both SIL OFL, in scripts/fonts), so every image looks
+The pixel-art banner and closing art come from scripts/art.py. All lettering here is converted to
+vector paths (Pixelify Sans and JetBrains Mono, both SIL OFL, in scripts/fonts), so every image looks
 the same everywhere without web fonts. Text is never smaller than 13px and never animated, so it
 stays readable; only the artwork moves.
 
 The activity panel reads live numbers from the GitHub API; .github/workflows/profile-art.yml
 re-runs this daily.
 
-    pip install fonttools
+    pip install fonttools     # the pixel art: pip install numpy pillow && python scripts/art.py
     GITHUB_TOKEN=... python scripts/generate.py
 """
 
 import json
 import math
 import os
-import random
 import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -31,9 +30,9 @@ FONTS = ROOT / "scripts" / "fonts"
 USER = "kash-if10"
 W = 880
 
-BLACK, CARD, EDGE = "#000000", "#040A18", "#2A5BD7"
-BLUE, BRIGHT, ICE, WHITE = "#2F6BFF", "#5AA2FF", "#C4DCFF", "#F5F9FF"
-DEEP = "#0B1F55"
+BLACK, CARD, EDGE = "#000000", "#0A0C0E", "#C9D1D9"
+BLUE, BRIGHT, ICE, WHITE = "#0F8B80", "#2DD4BF", "#C9D1D9", "#F0F6FC"
+DEEP = "#0B2A26"
 WARN = "#FF6B8B"
 
 
@@ -63,8 +62,8 @@ class Face:
         return pen.getCommands()
 
 
-DISPLAY = Face("Unbounded.ttf", 800)
-HEAD = Face("Unbounded.ttf", 600)
+DISPLAY = Face("PixelifySans.ttf", 700)
+HEAD = Face("PixelifySans.ttf", 600)
 MONO = Face("JetBrainsMono.ttf", 500)
 MONO_B = Face("JetBrainsMono.ttf", 800)
 
@@ -86,7 +85,7 @@ def defs(extra="") -> str:
     <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="halo" x="-10%" y="-40%" width="120%" height="180%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/>
-    <feFlood flood-color="{BLUE}" flood-opacity=".85"/><feComposite in2="b" operator="in" result="g"/>
+    <feFlood flood-color="{BRIGHT}" flood-opacity=".45"/><feComposite in2="b" operator="in" result="g"/>
     <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
   <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
@@ -106,106 +105,6 @@ def svg(w, h, body, title, style="", extra_defs="") -> str:
     st = f"<style>{style}</style>" if style else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
             f'role="img" aria-label="{title}"><title>{title}</title>{st}{defs(extra_defs)}{body}</svg>\n')
-
-
-def wavefield(top, bottom, lines, seed, amp=60, width=W, peak_x=None, step=5) -> str:
-    """Ridgeline field of glowing scan lines, periodic over ``width`` so it can scroll forever.
-
-    Each line is drawn twice side by side (0..2*width); the group slides by -width and loops.
-    Lines are drawn back to front with a black fill under them, so nearer ridges hide farther ones.
-    """
-    rnd = random.Random(seed)
-    waves = [(k, rnd.uniform(.4, 1), rnd.uniform(0, 2 * math.pi)) for k in (1, 2, 3, 5, 7)]
-    norm = sum(c for _, c, _ in waves)
-    out = []
-    for i in range(lines):
-        t = i / (lines - 1)                     # 0 = far, 1 = near
-        base = top + (bottom - top) * t ** 1.35
-        a = amp * (.25 + .9 * t)
-        shift = i * .35
-        pts = []
-        for x in range(0, 2 * width + step, step):
-            u = 2 * math.pi * x / width
-            v = sum(c * math.sin(k * u + p + shift * k * .3) for k, c, p in waves)
-            v = (abs(v) / norm) ** 1.5                                  # 0..1
-            if peak_x is not None:
-                d = min(abs(x - peak_x), abs(x - peak_x - width), abs(x - peak_x + width))
-                v = .55 * v + .9 * math.exp(-(d / 150) ** 2)
-            wiggle = (.6 + 1.2 * t) * math.sin(2 * math.pi * x / 9 + i)       # fine "scan" texture of the pin
-            pts.append((x, base - a * v + wiggle))
-        d = "M" + " L".join(f"{x},{y:.1f}" for x, y in pts)
-        fill_d = d + f" L{2 * width},{bottom + 40} L0,{bottom + 40} Z"
-        col = WHITE if i % 6 == 5 else (BRIGHT if t > .55 else BLUE)
-        op = .25 + .75 * t
-        out.append(f'<path d="{fill_d}" fill="{BLACK}"/>'
-                   f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{.7 + 1.0 * t:.2f}" stroke-opacity="{op:.2f}"/>')
-    return "".join(out)
-
-
-# --- banner ---------------------------------------------------------------------------------
-
-def banner() -> str:
-    H = 360
-    b = [f'<clipPath id="bc"><rect width="{W}" height="{H}" rx="16"/></clipPath><g clip-path="url(#bc)">',
-         f'<rect width="{W}" height="{H}" fill="{BLACK}"/>',
-         f'<ellipse cx="640" cy="250" rx="300" ry="120" fill="{BLUE}" opacity=".35" filter="url(#soft)"/>',
-         f'<g filter="url(#bloom)"><g class="drift">{wavefield(185, H + 30, 42, 11, amp=120, peak_x=650)}</g></g>',
-         f'<rect width="{W}" height="{H}" fill="url(#shade)"/>',
-         f'<rect width="{W}" height="{H}" fill="url(#scan)"/>',
-         f'<rect class="sweep" x="0" y="0" width="{W}" height="2" fill="{ICE}" opacity=".55" filter="url(#bloom)"/>']
-    # lettering: static, bright, large
-    b.append(text("KASHIF EQUBAL", 44, 96, 50, face=DISPLAY, fill=WHITE, spacing=1, glow="halo"))
-    b.append(f'<rect x="46" y="118" width="40" height="4" rx="2" fill="{BRIGHT}"/>')
-    b.append(text("DATA ENGINEER", 98, 126, 21, face=HEAD, fill=BRIGHT, spacing=5))
-    b.append(text("SQL · Python · SAP HANA · Azure Data Factory", 46, 166, 17, face=MONO_B, fill=ICE))
-    b.append(text("IBM  /  Bengaluru, India", 46, 194, 17, face=MONO, fill=ICE))
-    b.append(f'<g transform="translate(46 216)"><rect width="246" height="34" rx="17" fill="{DEEP}" stroke="{BRIGHT}" stroke-width="1.5"/>'
-             f'<circle cx="20" cy="17" r="5" fill="{BRIGHT}" class="ping"/>'
-             + text("TRANSMITTING DATA", 36, 23, 14, face=MONO_B, fill=WHITE, spacing=1) + "</g>")
-    b.append("</g>")
-    b.append(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="{EDGE}" stroke-width="2"/>')
-    style = (f".drift{{animation:drift 40s linear infinite}}@keyframes drift{{to{{transform:translateX(-{W}px)}}}}"
-             f".sweep{{animation:sweep 6s ease-in-out infinite}}@keyframes sweep{{0%{{transform:translateY(0)}}100%{{transform:translateY({H}px)}}}}"
-             ".ping{animation:ping 1.6s ease-in-out infinite}@keyframes ping{50%{opacity:.25}}")
-    shade = (f'<linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".92"/>'
-             f'<stop offset=".42" stop-color="#000" stop-opacity=".55"/><stop offset=".62" stop-color="#000" stop-opacity="0"/></linearGradient>')
-    return svg(W, H, "".join(b), "Kashif Equbal - Data Engineer. SQL, Python, SAP HANA, Azure Data Factory. IBM, Bengaluru, India.",
-               style, shade)
-
-
-# --- status strip and section headers -------------------------------------------------------
-
-STATUS = [("OPEN TO", "data engineering collabs"), ("BASED IN", "Bengaluru, India"), ("BUILDING", "ETL at IBM")]
-
-
-def status() -> str:
-    H = 64
-    gap = 14
-    cw = (W - 2 * gap) / 3
-    b = []
-    for i, (k, v) in enumerate(STATUS):
-        x = i * (cw + gap)
-        b.append(card(x + 1, 6, cw - 2, H - 12, rx=26))
-        b.append(f'<circle cx="{x + 28:.0f}" cy="32" r="6" fill="{BRIGHT}" filter="url(#bloom)"/>')
-        b.append(text(k, x + 46, 30, 12.5, face=MONO_B, fill=BRIGHT, spacing=1.5))
-        b.append(text(v, x + 46, 48, 15, face=MONO_B, fill=WHITE))
-    return svg(W, H, "".join(b), "; ".join(f"{k.title()}: {v}" for k, v in STATUS))
-
-
-def header(num: str, title: str) -> str:
-    H = 72
-    tw = HEAD.width(title, 26, 2)
-    x1 = 70 + tw + 22
-    rnd = random.Random(title)
-    pts = []
-    for x in range(int(x1), W - 6, 4):
-        pts.append(f"{x},{40 + 5 * math.sin(x / 14 + rnd.uniform(0, 1)) * math.sin(x / 61):.1f}")
-    b = [text(num, 4, 47, 16, face=MONO_B, fill=BRIGHT),
-         f'<rect x="38" y="24" width="2" height="30" fill="{BRIGHT}"/>',
-         text(title, 56, 50, 26, face=HEAD, fill=WHITE, spacing=2, glow="halo"),
-         f'<polyline points="{" ".join(pts)}" fill="none" stroke="{BRIGHT}" stroke-width="2" stroke-dasharray="3 5" class="flow" filter="url(#bloom)"/>']
-    style = ".flow{animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-16}}"
-    return svg(W, H, "".join(b), title.title(), style)
 
 
 # --- animated pipeline ---------------------------------------------------------------------
@@ -234,7 +133,7 @@ def pipeline() -> str:
     for i, (n, s, x) in enumerate(zip(nodes, subs, xs)):
         last = i == len(nodes) - 1
         bw = 110
-        b.append(f'<rect x="{x - bw / 2:.0f}" y="{y - 21}" width="{bw}" height="42" rx="9" fill="{DEEP if last else "#06102A"}" '
+        b.append(f'<rect x="{x - bw / 2:.0f}" y="{y - 21}" width="{bw}" height="42" rx="9" fill="{DEEP if last else "#0E1513"}" '
                  f'stroke="{BRIGHT}" stroke-width="{2.2 if last else 1.5}"' + (' filter="url(#bloom)"' if last else "") + "/>")
         b.append(text(n, x, y + 6, 14, face=MONO_B, fill=WHITE, anchor="middle"))
         b.append(text(s, x, y + 44, 13, face=MONO, fill=ICE, anchor="middle"))
@@ -313,7 +212,7 @@ def stack() -> str:
             w = MONO_B.width(it, size) + 26
             if x + w > W - 26:
                 x, ly = 26 + lw, ly + ch + gap
-            rows.append(f'<rect x="{x:.0f}" y="{ly}" width="{w:.0f}" height="{ch}" rx="16" fill="#071640" stroke="{BRIGHT}" stroke-opacity=".7"/>'
+            rows.append(f'<rect x="{x:.0f}" y="{ly}" width="{w:.0f}" height="{ch}" rx="16" fill="#0E1513" stroke="{BRIGHT}" stroke-opacity=".55"/>'
                         + text(it, x + w / 2, ly + 21, size, face=MONO_B, fill=WHITE, anchor="middle"))
             x += w + gap
         y = ly + ch + 16
@@ -417,8 +316,8 @@ def certs() -> str:
                  f'stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
         tx = x + 94
         b.append(text(issuer, tx, 50, 13, face=MONO_B, fill=BRIGHT, spacing=.5))
-        b.append(text(l1, tx, 78, 16, face=HEAD, fill=WHITE))
-        b.append(text(l2, tx, 100, 16, face=HEAD, fill=WHITE))
+        b.append(text(l1, tx, 78, 16, face=MONO_B, fill=WHITE))
+        b.append(text(l2, tx, 100, 16, face=MONO_B, fill=WHITE))
         b.append(text(year, tx, 126, 14, face=MONO_B, fill=ICE))
     style = (".hex{animation:hex 3s ease-in-out infinite}.h1{animation-delay:1s}.h2{animation-delay:2s}"
              "@keyframes hex{50%{stroke-opacity:.35}}")
@@ -429,7 +328,7 @@ def certs() -> str:
 
 def button(label: str, icon: str) -> str:
     size = 13
-    w = int(HEAD.width(label, size, 1.5) + 60)
+    w = int(MONO_B.width(label, size, 1.5) + 60)
     H = 44
     icons = {
         "mail": '<rect x="16" y="15" width="20" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/>'
@@ -438,34 +337,10 @@ def button(label: str, icon: str) -> str:
               + text("in", 26, 27, 13, face=MONO_B, fill=BLUE, anchor="middle"),
         "code": text("</>", 26, 27, 13, face=MONO_B, fill="#fff", anchor="middle"),
     }
-    body = (f'<rect width="{w}" height="{H}" rx="22" fill="{BLUE}"/>'
-            f'<rect x="1" y="1" width="{w - 2}" height="{H - 2}" rx="21" fill="none" stroke="{ICE}" stroke-opacity=".6"/>'
-            + icons[icon] + text(label, 46, 27.5, size, face=HEAD, fill="#fff", spacing=1.5))
+    body = (f'<rect width="{w}" height="{H}" rx="6" fill="{BLUE}"/>'
+            f'<rect x="1" y="1" width="{w - 2}" height="{H - 2}" rx="5" fill="none" stroke="{BRIGHT}" stroke-opacity=".6"/>'
+            + icons[icon] + text(label, 46, 27.5, size, face=MONO_B, fill="#fff", spacing=1.5))
     return svg(w, H, body, label)
-
-
-# --- footer art -----------------------------------------------------------------------------
-
-def footer() -> str:
-    H = 300
-    b = [f'<clipPath id="fc"><rect width="{W}" height="{H}" rx="16"/></clipPath><g clip-path="url(#fc)">',
-         f'<rect width="{W}" height="{H}" fill="{BLACK}"/>',
-         f'<ellipse cx="{W / 2}" cy="200" rx="340" ry="110" fill="{BLUE}" opacity=".35" filter="url(#soft)"/>',
-         f'<g filter="url(#bloom)"><g class="drift">{wavefield(175, H + 30, 34, 5, amp=95, peak_x=W / 2)}</g></g>',
-         f'<rect width="{W}" height="{H}" fill="url(#vshade)"/>',
-         f'<rect width="{W}" height="{H}" fill="url(#scan)"/>']
-    b.append(text("END OF TRANSMISSION", W / 2, 70, 30, face=DISPLAY, fill=WHITE, anchor="middle", spacing=2, glow="halo"))
-    b.append(text("next pipeline loading...", W / 2, 106, 16, face=MONO_B, fill=ICE, anchor="middle"))
-    b.append(f'<rect x="{W / 2 - 160}" y="122" width="320" height="6" rx="3" fill="{DEEP}"/>'
-             f'<rect x="{W / 2 - 160}" y="122" width="320" height="6" rx="3" fill="{BRIGHT}" class="load" filter="url(#bloom)"/>')
-    b.append("</g>")
-    b.append(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="{EDGE}" stroke-width="2"/>')
-    style = (f".drift{{animation:drift 50s linear infinite}}@keyframes drift{{to{{transform:translateX(-{W}px)}}}}"
-             f".load{{transform-origin:{W / 2 - 160}px 125px;animation:load 5s ease-in-out infinite}}"
-             "@keyframes load{0%{transform:scaleX(0)}80%,100%{transform:scaleX(1)}}")
-    vshade = ('<linearGradient id="vshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".85"/>'
-              '<stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>')
-    return svg(W, H, "".join(b), "End of transmission. Next pipeline loading...", style, vshade)
 
 
 # --- GitHub data ------------------------------------------------------------------------------
@@ -519,8 +394,6 @@ def github_data() -> dict:
 def main():
     ASSETS.mkdir(exist_ok=True)
     files = {
-        "banner.svg": banner(),
-        "status.svg": status(),
         "pipeline.svg": pipeline(),
         "timeline.svg": timeline(),
         "stack.svg": stack(),
@@ -529,13 +402,9 @@ def main():
         "btn-email.svg": button("EMAIL", "mail"),
         "btn-linkedin.svg": button("LINKEDIN", "in"),
         "btn-github.svg": button("REPOS", "code"),
-        "footer.svg": footer(),
     }
-    for i, title in enumerate(["ABOUT", "HOW I WORK", "TIMELINE", "TECH STACK", "PROJECTS", "ACTIVITY",
-                               "CERTIFIED", "CONTACT"], 1):
-        files[f"h-{i:02d}.svg"] = header(f"{i:02d}", title)
     for old in ASSETS.glob("*.svg"):
-        if old.name not in files:
+        if old.name not in files and old.name not in ("banner.svg", "footer.svg"):   # those come from art.py
             old.unlink()
     for name, content in files.items():
         (ASSETS / name).write_text(content, encoding="utf-8")
