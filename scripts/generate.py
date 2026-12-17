@@ -25,7 +25,7 @@ import numpy as np
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -132,16 +132,38 @@ def light_form(w, h, seed, fade_from=None, fade_to=None) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+ART = ROOT / "scripts" / "art" / "forest.jpg"   # pixel-art forest supplied by the profile owner (see README credit)
+
+
+def art_crop(top: int, aspect: float) -> str:
+    """A band of the pixel-art forest, in greyscale, as a PNG data URI at its native pixel size."""
+    im = Image.open(ART).convert("L")
+    w = im.width
+    band = im.crop((0, top, w, top + round(w / aspect)))
+    band = ImageOps.autocontrast(band, cutoff=1)
+    buf = io.BytesIO()
+    band.save(buf, "PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def shade(w, h) -> str:
+    """Dark wash from the left so the lettering stays readable over the art."""
+    return ('<linearGradient id="wash" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".88"/>'
+            '<stop offset=".45" stop-color="#000" stop-opacity=".6"/><stop offset=".8" stop-color="#000" stop-opacity="0"/>'
+            f'</linearGradient><rect width="{w}" height="{h}" fill="url(#wash)"/>')
+
+
 def picture(uri, w, h) -> str:
     return (f'<clipPath id="c"><rect width="{w}" height="{h}" rx="12"/></clipPath>'
-            f'<image width="{w}" height="{h}" href="{uri}" clip-path="url(#c)" preserveAspectRatio="none"/>')
+            f'<image width="{w}" height="{h}" href="{uri}" clip-path="url(#c)" preserveAspectRatio="xMidYMid slice" '
+            f'style="image-rendering:crisp-edges;image-rendering:pixelated"/>')
 
 
 # --- images ---------------------------------------------------------------------------------
 
 def banner() -> str:
     H = 300
-    b = [frame(W, H), picture(light_form(W, H, 9, fade_from=300, fade_to=640), W, H),
+    b = [frame(W, H), picture(art_crop(30, W / H), W, H), shade(W, H),
          f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="{LINE}"/>',
          text("DATA ENGINEER", 48, 74, 13, face=MONO, fill=SOFT, spacing=3),
          text("Kashif Equbal", 46, 150, 62, face=SANS_B, spacing=-1.5),
@@ -185,9 +207,9 @@ def activity(data: dict) -> str:
 
 def footer() -> str:
     H = 150
-    b = [frame(W, H), picture(light_form(W, H, 20), W, H),
+    b = [frame(W, H), picture(art_crop(330, W / H), W, H),
          f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" stroke="{LINE}"/>']
-    return svg(W, H, "".join(b), "Abstract black and white light form")
+    return svg(W, H, "".join(b), "Black and white pixel-art forest floor")
 
 
 # --- GitHub data ------------------------------------------------------------------------------

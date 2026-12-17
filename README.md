@@ -1,4 +1,4 @@
-<img src="assets/banner.svg" width="100%" alt="Kashif Equbal - Data Engineer. ETL, SQL and Python for clean, load-ready data. IBM, Bengaluru, India.">
+<img src="assets/banner.svg" width="100%" alt="Kashif Equbal - Data Engineer. ETL, SQL and Python for clean, load-ready data. IBM, Bengaluru, India. Over a black and white pixel-art forest.">
 
 <br>
 
@@ -59,4 +59,6 @@ SAP Certified Data Engineer – SAP HANA (2025) · SAP Certified – Business Da
 
 <br>
 
-<img src="assets/footer.svg" width="100%" alt="Abstract black and white light form">
+<img src="assets/footer.svg" width="100%" alt="Black and white pixel-art forest floor">
+
+<sub>Background art: a pixel-art forest by an artist I am still tracking down. If it is yours, open an issue and I will credit you or take it down.</sub>
