@@ -1,51 +1,40 @@
-# About-Me
-# Hello, I'm KASHIF EQUBAL👋
+# Hi, I'm Kashif Equbal 👋
 
-Welcome to my GitHub profile! I'm passionate about [your interests].
+**Data Engineer** – I build pipelines that take messy, real-world data, clean and validate it,
+and deliver it in the exact shape the target system needs.
 
-## About Me
+- 🔧 Focus: data ingestion, transformation and validation (ETL), data quality, automation
+- 🐍 Main language: Python
+- 📫 Reach me: [kashifequbal2@gmail.com](mailto:kashifequbal2@gmail.com) · [LinkedIn](https://www.linkedin.com/in/kashif-equbal-3b0130230/)
+- 😄 Pronouns: He/Him
 
-<!--- 🌐 [Personal Website](https://yourwebsite.com) -->
-- 📫 How to reach me: [kashifequbal2@gmail.com](mailto:kashifequbal2@gmail.com)
-- 😄 Pronouns: [He/Him]
+## Featured projects
 
-## Skills
+### [dmc-template-filler](https://github.com/kash-if10/dmc-template-filler)
+An ETL tool for enterprise data migration. It ingests Excel workbooks in several formats and layouts
+(`.xlsx`, `.xls`, SpreadsheetML), detects header rows automatically, maps source columns to the target
+schema, converts and validates every value against the target field types, and writes load-ready files
+with a data-quality report of every issue found. Ships as a Windows app and a command-line tool, with
+automated tests and CI.
 
-- 💻 Programming Languages: Python, JavaScript, Java
-- 🚀 Frameworks: React, Flask, Spring Boot
-- 🌐 Web Technologies: HTML, CSS, Node.js
+`Python` `ETL` `data quality` `schema mapping` `openpyxl` `pytest` `GitHub Actions`
 
-## GitHub Stats
+### [Traffic-Situation-Prediction](https://github.com/kash-if10/Traffic-Situation-Prediction)
+Predicts traffic conditions from vehicle counts (cars, bikes, buses, trucks). Covers data cleaning and
+exploratory analysis, then compares classifiers (XGBoost, Random Forest, CatBoost, LightGBM, KNN and
+more) and combines them with voting and stacking ensembles.
 
-[![Your GitHub Stats](https://github-readme-stats.vercel.app/api?username=kash-if10&show_icons=true&theme=dark)](https://github.com/kash-if10)
+`Python` `pandas` `scikit-learn` `LightGBM` `machine learning`
 
-## Contributions in the Last Year:
+## Tech I work with
 
-![Your Contributions in the Last Year](https://github-readme-stats.vercel.app/api/?username=kash-if10&count_private=true&show_icons=true&theme=dark&hide=contribs,prs)
+- **Languages:** Python, Java, JavaScript
+- **Data:** pandas, NumPy, SciPy, openpyxl, Excel / XML data formats
+- **Machine learning:** scikit-learn, LightGBM, XGBoost, CatBoost
+- **Visualisation:** Matplotlib, seaborn
+- **Engineering:** Git, GitHub Actions (CI), pytest, PyInstaller
 
-## GitHub Streak
+## GitHub stats
 
-![GitHub Streak](https://github-readme-streak-stats.herokuapp.com/?user=kash-if10&theme=dark)
-
-## Top Languages
-
-[![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=kash-if10&layout=compact&theme=dark)](https://github.com/kash-if10)
-
-## Projects
-
-### Project 1
-
-[![Project 1](https://img.shields.io/badge/-Project%201-blue)](https://github.com/kash-if10/knowyourfaculty)
-Description of Project 1.
-
-<!--### Project 2
-
-[![Project 2](https://img.shields.io/badge/-Project%202-green)](https://github.com/kash-if10/project2)
-Description of Project 2.-->
-
-## Connect with Me
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-kashifequbal-blue)](https://www.linkedin.com/in/kashif-equbal-3b0130230/)
-
-<!--[![Twitter](https://img.shields.io/badge/Twitter-YourHandle-green)](https://twitter.com/yourhandle)-->
-
+[![GitHub stats](https://github-readme-stats.vercel.app/api?username=kash-if10&show_icons=true&theme=dark)](https://github.com/kash-if10)
+[![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=kash-if10&layout=compact&theme=dark)](https://github.com/kash-if10)
