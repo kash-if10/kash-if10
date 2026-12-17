@@ -1,4 +1,4 @@
-name: refresh comic panels
+name: refresh profile art
 
 on:
   schedule:
@@ -23,9 +23,9 @@ jobs:
       - run: python scripts/generate.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Commit changed panels
+      - name: Commit changed images
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets
-          git diff --cached --quiet || (git commit -m "Refresh comic stats panel" && git push)
+          git diff --cached --quiet || (git commit -m "Refresh profile stats" && git push)

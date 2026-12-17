@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="122" height="34" viewBox="0 0 122 34" role="img" aria-label="LINKEDIN"><title>LINKEDIN</title><defs>
+  <filter id="glow" x="-30%" y="-60%" width="160%" height="220%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter>
+  <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+    <circle cx="3" cy="3" r="1.1" fill="#2EE6A8" opacity=".16"/></pattern>
+  
+</defs><rect width="122" height="34" rx="4" fill="#0F8B83"/><rect x="1" y="1" width="120" height="32" rx="3.5" fill="none" stroke="#39FF9F" stroke-opacity=".5"/><rect x="12" y="9" width="17" height="17" rx="3" fill="#fff"/><path d="M14.1 22.5V20.9H16.4V17.5H14.4V15.9H18.1V20.9H20V22.5ZM17.1 14.9Q16.6 14.9 16.4 14.6Q16.1 14.4 16.1 13.9Q16.1 13.5 16.4 13.2Q16.6 13 17.1 13Q17.6 13 17.9 13.2Q18.2 13.5 18.2 13.9Q18.2 14.4 17.9 14.6Q17.6 14.9 17.1 14.9ZM21.3 22.5V15.9H23V17.2H23.6L23 17.6Q23 16.7 23.5 16.3Q24 15.8 24.8 15.8Q25.8 15.8 26.4 16.5Q26.9 17.1 26.9 18.2V22.5H25.1V18.4Q25.1 17.9 24.9 17.6Q24.6 17.3 24.1 17.3Q23.6 17.3 23.4 17.6Q23.1 17.9 23.1 18.4V22.5Z" fill="#0F8B83"/><path d="M39.2 22V12.5H41.2V20.2H45V22ZM48 22V20.3H49.9V14.2H48V12.5H53.8V14.2H51.9V20.3H53.8V22ZM56.8 22V12.5H59.1L61.5 19.9Q61.5 19.4 61.4 18.7Q61.4 18.1 61.3 17.5Q61.3 16.9 61.3 16.4V12.5H63V22H60.7L58.3 14.7Q58.4 15.1 58.4 15.6Q58.4 16.2 58.5 16.8Q58.5 17.4 58.5 17.8V22ZM65.8 22V12.5H67.8V16.2H68.7L70.3 12.5H72.4L70.4 17L72.5 22H70.3L68.7 18H67.8V22ZM75 22V12.5H80.9V14.2H77V16.3H80.4V18H77V20.3H80.9V22ZM83.8 22V12.5H86.9Q87.9 12.5 88.6 12.9Q89.4 13.3 89.8 13.9Q90.2 14.6 90.2 15.6V18.9Q90.2 19.9 89.8 20.5Q89.4 21.2 88.6 21.6Q87.9 22 86.9 22ZM85.8 20.2H86.9Q87.5 20.2 87.9 19.8Q88.2 19.5 88.2 18.9V15.6Q88.2 15 87.9 14.7Q87.5 14.3 86.9 14.3H85.8ZM93 22V20.3H94.9V14.2H93V12.5H98.8V14.2H96.9V20.3H98.8V22ZM101.8 22V12.5H104.1L106.5 19.9Q106.5 19.4 106.4 18.7Q106.4 18.1 106.3 17.5Q106.3 16.9 106.3 16.4V12.5H108V22H105.7L103.3 14.7Q103.4 15.1 103.4 15.6Q103.4 16.2 103.5 16.8Q103.5 17.4 103.5 17.8V22Z" fill="#fff"/></svg>
